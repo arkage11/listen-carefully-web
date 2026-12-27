@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="icon" href="data:," />
 <title>내 얘기좀 들어봐 (Listen Carefully) — Mobile &amp; PC Web Play</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -37,20 +38,43 @@
   #loading-overlay {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(9, 11, 16, 0.94);
+    background: radial-gradient(ellipse at center, #262336, #0c101b 72%);
+    overflow: auto; padding: 14px;
     z-index: 20; transition: opacity 0.35s ease;
   }
   #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  [hidden], body:not(.playing) #top-tools, body:not(.playing) #hint-bar,
+  body:not(.playing) #portrait-nudge { display: none !important; }
   .card {
-    width: min(468px, 88vw); padding: 30px 28px;
-    border-radius: 18px;
-    background: rgba(20, 24, 34, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
-    text-align: center;
+    width: min(420px, 100%); margin: auto; flex-shrink: 0; overflow: hidden;
+    background: #151b29; border: 1px solid #ffffff24; border-radius: 24px;
+    box-shadow: 0 24px 70px #0006; text-align: center;
   }
-  .title { font-size: 28px; font-weight: 800; color: #f5b82e; letter-spacing: -0.5px; margin-bottom: 6px; }
-  .sub { font-size: 13px; color: #9aa4b2; margin-bottom: 22px; }
+  .park { display: block; width: 100%; height: auto; margin-bottom: -1px; }
+  .content { padding: 8px clamp(16px, 7vw, 36px) 32px; }
+  .title { font-size: clamp(24px, 7.6vw, 34px); font-weight: 800; letter-spacing: -1.5px; }
+  .sub { margin: 8px 0 26px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: #eeb87d; }
+  #start-game {
+    width: 100%; min-height: 54px; border: none; border-radius: 14px; cursor: pointer;
+    color: #291808; background: #ffc166; font: inherit; font-size: 17px; font-weight: 800;
+  }
+  #start-game::before {
+    content: ""; display: inline-block; border: 7px solid transparent;
+    border-left: 11px solid currentColor; margin-right: 3px; vertical-align: -1px;
+  }
+  #start-game:hover { background: #ffd089; }
+  #start-game:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  #start-game:active { transform: translateY(1px); }
+  #size-hint, #status-text { margin-top: 14px; font-size: 13px; color: #c4ccdb; line-height: 1.6; word-break: keep-all; }
+  #status-text:empty { display: none; }
+  @media (max-height: 480px) {
+    .card { display: flex; align-items: stretch; width: min(610px, 100%); }
+    .park { width: 36%; margin: 0; object-fit: cover; }
+    .content { flex: 1; padding: 22px; }
+    .title { font-size: 25px; }
+    .sub { margin-bottom: 18px; }
+  }
+  @media (max-height: 480px) and (max-width: 480px) { .park { display: none; } }
   .bar-bg {
     width: 100%; height: 10px; border-radius: 999px;
     background: #10131c; overflow: hidden; margin-bottom: 12px;
@@ -58,10 +82,10 @@
   }
   .bar-fill {
     width: 0%; height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8, #34d399, #f5b82e);
+    background: #ffc166;
     transition: width 0.12s ease;
   }
-  #status-text { font-size: 14px; color: #dce3ec; min-height: 20px; }
+
   #error-box {
     display: none; margin-top: 14px; padding: 10px 12px; border-radius: 10px;
     background: rgba(240, 68, 82, 0.16); border: 1px solid rgba(240, 68, 82, 0.5);
@@ -109,16 +133,46 @@
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loading-overlay">
     <div class="card">
-      <div class="title">내 얘기좀 들어봐</div>
-      <div class="sub">LISTEN CAREFULLY · Mobile &amp; PC Web Play</div>
-      <div class="bar-bg"><div class="bar-fill" id="progress-fill"></div></div>
-      <div id="status-text">게임 리소스 매니페스트 확인 중...</div>
-      <div id="error-box"></div>
+      <svg class="park" viewBox="0 0 420 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#303155"/><stop offset=".55" stop-color="#aa6771"/><stop offset=".85" stop-color="#ffba70"/>
+          </linearGradient>
+          <radialGradient id="light"><stop stop-color="#ffd079" stop-opacity=".7"/><stop offset="1" stop-color="#ff9938" stop-opacity="0"/></radialGradient>
+          <pattern id="windows" width="16" height="14" patternUnits="userSpaceOnUse">
+            <rect width="16" height="14" fill="#443950"/><path d="M3 3h4v5H3z" fill="#fda976" opacity=".48"/>
+          </pattern>
+        </defs>
+        <path fill="url(#sky)" d="M0 0h420v204H0z"/>
+        <g fill="#ffe9b6"><circle cx="234" cy="66" r="24"/><circle cx="151" cy="29" r="1.4"/><circle cx="307" cy="53" r="1"/><circle cx="84" cy="57" r="1.6"/><circle cx="275" cy="21" r="1.4"/><circle cx="196" cy="52" r="1"/></g>
+        <path fill="#755064" d="M0 125V49h79v41h43V68h22v57h32V91h24v25h48V88h32V64h28v35h48V32h64v143H0z"/>
+        <path fill="url(#windows)" d="M0 165V88h48V51h31v64h32V80h42v53h51v-20h42v20h46V91h35V63h22v67h22V76h49v111z"/>
+        <path fill="#151b29" d="M0 0h95q1 21-24 23 23 21-19 34L31 76l10 78 60-4 65 12 99-2 55-11 43 1 7-82-24-24q-45-4-30-27-21 1-23-17h127v204H0z"/>
+        <g stroke="#151b29" stroke-width="5" fill="none">
+          <path d="M25 96l44-44m300 45-25-37m-193 106V83m-12 1h24l-12-9z"/>
+          <path d="M181 168v-45m81 45v-45m-93 28h105"/>
+        </g>
+        <circle cx="151" cy="98" r="67" fill="url(#light)"/>
+        <path fill="#fff0b5" d="M143 86h16l-3 15h-10z"/>
+        <path stroke="#d78b57" stroke-width="6" d="M173 127h97m-97 9h97m-101 11h105"/>
+        <path stroke="#ffce82" stroke-width="1.5" d="M173 124h97m-97 9h97m-101 11h105"/>
+        <path fill="#d58d56" d="M67 93q13-4 12-10-7 0-12 10m242 34q12 3 14-5-7-2-14 5m-31 40q11 4 13-2-8-4-13 2m-176-1q12 5 15 0-5-4-15 0"/>
+      </svg>
+      <div class="content">
+        <h1 class="title">내 얘기좀 들어봐</h1>
+        <div class="sub">LISTEN CAREFULLY</div>
+        <button type="button" id="start-game" aria-describedby="size-hint">다운로드 후 시작</button>
+        <div id="size-hint">다운로드 약 94.6 MB · 가로 화면 권장</div>
+        <div class="bar-bg" hidden><div class="bar-fill" id="progress-fill"></div></div>
+        <div id="status-text" role="status"></div>
+        <div id="error-box" role="alert"></div>
+      </div>
     </div>
   </div>
 </div>
 <div id="top-tools">
   <button class="tool-btn" id="btn-mobile-ui" type="button">모바일 UI</button>
+
   <button class="tool-btn" id="btn-fullscreen" type="button">⛶ 전체화면</button>
 </div>
 <div id="hint-bar">[Tab] 스마트폰 (K-스탁 · @스레드) · [좌클릭] 주먹 · [우+좌클릭] 투척 · [F] 줍기 · [P / Esc] 일시정지</div>
@@ -130,12 +184,14 @@
   </div>
 </div>
 
-<script>
-function createUnityInstance(r,n,t=()=>{}){function l(e,r){if(!l.aborted&&n.showBanner)return"error"==r&&(l.aborted=!0),n.showBanner(e,r);switch(r){case"error":console.error(e);break;case"warning":console.warn(e);break;default:console.log(e)}}function o(e){var r=e.reason||e.error,n=r?r.toString():e.message||e.reason||"",t=e.filename||r&&(r.fileName||r.sourceURL)||"",e=e.lineno||r&&(r.lineNumber||r.line)||0,r=r&&r.stack?r.stack.toString():t&&e?"at "+t+":"+e:"";""===n&&(n="An unspecified error occured."),f(n+="\n"+(r=r.startsWith(n)?r.substring(n.length):r).trim(),t,e)}function e(e,r,n){var t=e[r];void 0!==t&&t||(console.warn('Config option "'+r+'" is missing or empty. Falling back to default value: "'+n+'". Consider updating your WebGL template to include the missing config option.'),e[r]=n)}var a,g={canvas:r,webglContextAttributes:{preserveDrawingBuffer:!1,powerPreference:2},wasmFileSize:42943588,streamingAssetsUrl:"StreamingAssets",downloadProgress:{},onProgress:t,deinitializers:[],intervals:{},setInterval:function(e,r){e=window.setInterval(e,r);return this.intervals[e]=!0,e},clearInterval:function(e){delete this.intervals[e],window.clearInterval(e)},preRun:[],postRun:[],print:function(e){console.log(e)},printErr:function(e){console.error(e),"string"==typeof e&&-1!=e.indexOf("wasm streaming compile failed")&&(-1!=e.toLowerCase().indexOf("mime")?l('HTTP Response Header "Content-Type" configured incorrectly on the server for file '+g.codeUrl+' , should be "application/wasm". Startup time performance will suffer.',"warning"):l('WebAssembly streaming compilation failed! This can happen for example if "Content-Encoding" HTTP header is incorrectly enabled on the server for file '+g.codeUrl+", but the file is not pre-compressed on disk (or vice versa). Check the Network tab in browser Devtools to debug server header configuration.","warning"))},locateFile:function(e){return"build.wasm"==e?this.codeUrl:e},disabledCanvasEvents:["contextmenu","dragstart"]};for(a in e(n,"companyName","Unity"),e(n,"productName","WebGL Player"),e(n,"productVersion","1.0"),n)g[a]=n[a];g.streamingAssetsUrl=new URL(g.streamingAssetsUrl,document.URL).href;var i=g.disabledCanvasEvents.slice();function s(e){e.preventDefault()}i.forEach(function(e){r.addEventListener(e,s)}),window.addEventListener("error",o),window.addEventListener("unhandledrejection",o);var d="",u="";function c(e){document.webkitCurrentFullScreenElement===r?r.style.width&&(d=r.style.width,u=r.style.height,r.style.width="100%",r.style.height="100%"):d&&(r.style.width=d,r.style.height=u,u=d="")}document.addEventListener("webkitfullscreenchange",c),g.deinitializers.push(function(){for(var e in g.disableAccessToMediaDevices(),i.forEach(function(e){r.removeEventListener(e,s)}),window.removeEventListener("error",o),window.removeEventListener("unhandledrejection",o),document.removeEventListener("webkitfullscreenchange",c),g.intervals)window.clearInterval(e);g.intervals={}}),g.QuitCleanup=function(){for(var e=0;e<g.deinitializers.length;e++)g.deinitializers[e]();g.deinitializers=[],"function"==typeof g.onQuit&&g.onQuit()};var h={Module:g,SetFullscreen:function(){if(g.SetFullscreen)return g.SetFullscreen.apply(g,arguments);g.print("Failed to set Fullscreen mode: Player not loaded yet.")},SendMessage:function(){if(g.SendMessage)return g.SendMessage.apply(g,arguments);g.print("Failed to execute SendMessage: Player not loaded yet.")},ConnectToProfiler:function(){if(g.ConnectToProfiler)return g.ConnectToProfiler.apply(g,arguments);g.print("Failed to execute ConnectToProfiler: Player not loaded yet.")},StopProfiling:function(){if(g.StopProfiling)return g.StopProfiling.apply(g,arguments);g.print("Failed to execute StopProfiling: Player not loaded yet.")},IsConnectedToProfiler:function(){if(g.IsConnectedToProfiler)return g.IsConnectedToProfiler.apply(g,arguments);g.print("Failed to execute IsConnectedToProfiler: Player not loaded yet.")},Quit:function(){return new Promise(function(e,r){g.shouldQuit=!0,g.onQuit=e})},GetMetricsInfo:function(){var e=Number(g._GetMetricsInfo())>>>0,r=8+e,n=8+r,t=8+n,o=8+t,a=4+o,i=4+a,s=8+i,l=8+s,d=4+l,u=4+d,c=4+u;return{totalWASMHeapSize:g.HEAPF64[e>>3],usedWASMHeapSize:g.HEAPF64[r>>3],totalJSHeapSize:g.HEAPF64[n>>3],usedJSHeapSize:g.HEAPF64[t>>3],pageLoadTime:g.HEAPU32[o>>2],pageLoadTimeToFrame1:g.HEAPU32[a>>2],fps:g.HEAPF64[i>>3],movingAverageFps:g.HEAPF64[s>>3],assetLoadTime:g.HEAPU32[l>>2],webAssemblyStartupTime:g.HEAPU32[d>>2]-(g.webAssemblyTimeStart||0),codeDownloadTime:g.HEAPU32[u>>2],gameStartupTime:g.HEAPU32[c>>2],numJankedFrames:g.HEAPF64[4+c>>3]}}};function f(e,r,n){-1==e.indexOf("fullscreen error")&&(g.startupErrorHandler?g.startupErrorHandler(e,r,n):g.errorHandler&&g.errorHandler(e,r,n)||(console.log("Invoking error handler due to\n"+e),"function"==typeof dump&&dump("Invoking error handler due to\n"+e),f.didShowErrorMessage||(-1!=(e="An error occurred running the Unity content on this page. See your browser JavaScript console for more info. The error was:\n"+e).indexOf("DISABLE_EXCEPTION_CATCHING")?e="An exception has occurred, but exception handling has been disabled in this build. If you are the developer of this content, enable exceptions in your project WebGL player settings to be able to catch the exception or see the stack trace.":-1!=e.indexOf("Cannot enlarge memory arrays")?e="Out of memory. If you are the developer of this content, try allocating more memory to your WebGL build in the WebGL player settings.":-1==e.indexOf("Invalid array buffer length")&&-1==e.indexOf("Invalid typed array length")&&-1==e.indexOf("out of memory")&&-1==e.indexOf("could not allocate memory")||(e="The browser could not allocate enough memory for the WebGL content. If you are the developer of this content, try allocating less memory to your WebGL build in the WebGL player settings."),alert(e),f.didShowErrorMessage=!0)))}function p(e,r){e=g.downloadProgress[e]||b(e);"object"!=typeof r||"progress"!=r.type&&"load"!=r.type||(e.started||(e.started=!0,e.lengthComputable=r.lengthComputable),e.total=r.total,e.loaded=r.loaded,"load"==r.type&&(e.finished=!0)),e.loadingDeferred||(r=Object.values(g.downloadProgress).filter(e=>!e.loadingDeferred),t(.9*function(e){var r=e.length;if(0===r||e.some(e=>!e.started))return 0;var{loaded:e,total:n,computable:t,unfinishedNonComputable:o}=e.reduce((e,r)=>(r.lengthComputable?(e.loaded+=r.loaded,e.total+=r.total,e.computable++):r.finished||e.unfinishedNonComputable++,e),{loaded:0,total:0,computable:0,unfinishedNonComputable:0}),e=(n-e)/n,n=n?t*e:0;return(r-o-n)/r}(r)))}g.SystemInfo=function(){var e,r,n,t,o=navigator.userAgent+" ",a=[["Firefox","Firefox"],["OPR","Opera"],["Edg","Edge"],["SamsungBrowser","Samsung Browser"],["Trident","Internet Explorer"],["MSIE","Internet Explorer"],["Chrome","Chrome"],["CriOS","Chrome on iOS Safari"],["FxiOS","Firefox on iOS Safari"],["Safari","Safari"]];function i(e,r,n){return(e=RegExp(e,"i").exec(r))&&e[n]}for(var s=0;s<a.length;++s)if(r=i(a[s][0]+"[/ ](.*?)[ \\)]",o,1)){e=a[s][1];break}"Safari"==e&&(r=i("Version/(.*?) ",o,1)),"Internet Explorer"==e&&(r=i("rv:(.*?)\\)? ",o,1)||r);for(var l=function(){var e,r=navigator.userAgentData;for(e of r&&r.brands||[])if("Chromium"===e.brand)return{flavor:1,version:e.version};var n=(r=navigator.userAgent).split("Firefox/")[1],t=r.split("Version/")[1],o=r.split(/iPhone OS |CPU OS /)[1];return n?{flavor:3,version:n.split(" ")[0]}:t&&/Safari\//.test(r)?{flavor:2,version:t.split(" ")[0]}:o?{flavor:2,version:o.split(/[ )]/)[0].replace(/_/g,".")}:{flavor:0,version:""}}(),d=l.flavor,l=l.version,u=[["Windows (.*?)[;)]","Windows"],["Android ([0-9_.]+)","Android"],["iPhone OS ([0-9_.]+)","iPhoneOS"],["iPad.*? OS ([0-9_.]+)","iPadOS"],["FreeBSD( )","FreeBSD"],["OpenBSD( )","OpenBSD"],["Linux|X11()","Linux"],["Mac OS X ([0-9_\\.]+)","MacOS"],["bot|google|baidu|bing|msn|teoma|slurp|yandex","Search Bot"]],c=0;c<u.length;++c)if(f=i(u[c][0],o,1)){n=u[c][1],f=f.replace(/_/g,".");break}var h,f={"NT 5.0":"2000","NT 5.1":"XP","NT 5.2":"Server 2003","NT 6.0":"Vista","NT 6.1":"7","NT 6.2":"8","NT 6.3":"8.1","NT 10.0":"10"}[f]||f;function p(e){return"function"==typeof window.matchMedia&&window.matchMedia(e).matches}(g=document.createElement("canvas"))&&(h=(m=g.getContext("webgl2"))?2:0,m||(m=g&&g.getContext("webgl"))&&(h=1),m&&(t=m.getExtension("WEBGL_debug_renderer_info")&&m.getParameter(37446)||m.getParameter(7937)));var g=0<navigator.maxTouchPoints||p("(any-pointer: coarse)"),m=p("(any-pointer: fine)")&&p("(any-hover: hover)");function b(){try{return window.WebAssembly?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,3,1,0,1,10,13,1,11,0,65,0,65,0,65,1,252,11,0,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,11,1,9,1,1,125,32,0,252,0,26,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,10,1,8,1,1,126,32,0,194,26,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]))?!!WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,10,1,8,0,6,64,1,25,1,11,11]))||"wasm-exceptions":"wasm-simd128":"sign-extend":"non-trapping fp-to-int":"bulk-memory":"WebAssembly"}catch(e){return"Exception: "+e}}var y="undefined"!=typeof SharedArrayBuffer,v="object"==typeof WebAssembly&&"function"==typeof WebAssembly.compile,w=v&&!0===b(),P=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,5,8,1,5,128,128,4,128,128,16,7,7,1,3,109,101,109,2,0]))}catch(e){}return!1})();return{width:screen.width,height:screen.height,userAgent:o.trim(),browser:e||"Unknown browser",browserVersion:r||"Unknown version",browserEngineFlavor:d,browserEngineVersion:l,mobile:/Mobile|Android|iP(ad|hone)/.test(navigator.appVersion),hasMouse:m,hasTouchscreen:g,os:n||"Unknown OS",osVersion:f||"Unknown OS Version",gpu:t||"Unknown GPU",language:navigator.userLanguage||navigator.language,hasWebGL:h,hasWebGPU:0,hasCursorLock:!!document.body.requestPointerLock,hasFullscreen:!!document.body.requestFullscreen||!!document.body.webkitRequestFullscreen,hasThreads:y,hasWasm:v,hasWasm2023:w,missingWasm2023Feature:w?null:b(),hasWasmThreads:!1,hasMemory64:P,hasJSPI:v&&"function"==typeof WebAssembly.promising&&!WebAssembly.JSPI_emulated}}(),g.abortHandler=function(e){return f(e,"",0),!0},Error.stackTraceLimit=Math.max(Error.stackTraceLimit||0,50),g.readBodyWithProgress=function(a,i,s){var e=a.body?a.body.getReader():void 0,l=null!==a.headers.get("Content-Length"),d=function(e,r){if(!r)return 0;var r=e.headers.get("Content-Encoding"),n=parseInt(e.headers.get("Content-Length")),t=536870912;switch(r){case"br":return Math.min(Math.round(2*n),t);case"gzip":return Math.min(Math.round(1.6*n),t);default:return n}}(a,l),u=new Uint8Array(d),c=[],h=0,f=0;return l||console.warn("[UnityCache] Response is served without Content-Length header. Please reconfigure server to include valid Content-Length for better download performance."),function o(){return void 0===e?a.arrayBuffer().then(function(e){var r=new Uint8Array(e);return i({type:"progress",response:a,total:e.byteLength,loaded:0,lengthComputable:l,chunk:s?r:null}),r}):e.read().then(function(e){if(e.done){if(h===d)return u;if(h<d)return u.slice(0,h);for(var r=new Uint8Array(h),n=(r.set(u,0),f),t=0;t<c.length;++t)r.set(c[t],n),n+=c[t].length;return r}return h+e.value.length<=u.length?(u.set(e.value,h),f=h+e.value.length):c.push(e.value),h+=e.value.length,i({type:"progress",response:a,total:Math.max(d,h),loaded:h,lengthComputable:l,chunk:s?e.value:null}),o()})}().then(function(e){return i({type:"load",response:a,total:e.length,loaded:e.length,lengthComputable:l,chunk:null}),a.parsedBody=e,a})},g.fetchWithProgress=function(e,r){var n=function(){};return r&&r.onProgress&&(n=r.onProgress),fetch(e,r).then(function(e){return g.readBodyWithProgress(e,n,r&&r.enableStreamingDownload)})};var m={gzip:{hasUnityMarker:function(e){var r=10,n="UnityWeb Compressed Content (gzip)";if(r>e.length||31!=e[0]||139!=e[1])return!1;var t=e[3];if(4&t){if(r+2>e.length)return!1;if((r+=2+e[r]+(e[r+1]<<8))>e.length)return!1}if(8&t){for(;r<e.length&&e[r];)r++;if(r+1>e.length)return!1;r++}return 16&t&&String.fromCharCode.apply(null,e.subarray(r,r+n.length+1))==n+"\0"}},br:{hasUnityMarker:function(e){var r="UnityWeb Compressed Content (brotli)";if(!e.length)return!1;var n=1&e[0]?14&e[0]?4:7:1,t=e[0]&(1<<n)-1,o=1+(Math.log(r.length-1)/Math.log(2)>>3),a=1+n+2+1+2+(o<<3)+7>>3;if(17==t||a>e.length)return!1;for(var i=t+(6+(o<<4)+(r.length-1<<6)<<n),s=0;s<a;s++,i>>>=8)if(e[s]!=(255&i))return!1;return String.fromCharCode.apply(null,e.subarray(a,a+r.length))==r}}};function b(e,r=!1){var n=g.downloadProgress[e];return n||(g.downloadProgress[e]={loadingDeferred:r,started:!1,finished:!1,lengthComputable:!1,total:0,loaded:0})}function y(s,e=!1){b(s,e);var e=g.fetchWithProgress,r=/file:\/\//.exec(s)?"same-origin":void 0;return e(s,{method:"GET",companyName:g.companyName,productName:g.productName,productVersion:g.productVersion,control:"no-store",mode:r,onProgress:e=>p(s,e)}).then(function(e){var r,n,t,o,a,i;return m.gzip.hasUnityMarker(e.parsedBody)&&(r=["gzip","gzip"]),(r=m.br.hasUnityMarker(e.parsedBody)?["brotli","br"]:r)&&(n=e.headers.get("Content-Type"),t=e.headers.get("Content-Encoding"),a=0<(o=e.headers.get("Content-Length"))&&e.parsedBody.length!=o,i=0<o&&e.parsedBody.length==o,t!=r[1]?l("Failed to parse binary data file "+s+' (with "Content-Type: '+n+'"), because it is still '+r[0]+'-compressed. It should have been uncompressed by the browser, but it was unable to do so since the web server provided the compressed content without specifying the HTTP Response Header "Content-Encoding: '+r[1]+'" that would have informed the browser that decompression is needed. Please verify your web server hosting configuration to add the missing "Content-Encoding: '+r[1]+'" HTTP Response Header.',"error"):l(a?"Web server configuration error: it looks like the web server has been misconfigured to double-compress the data file "+s+"! That is, it looks like the web browser has decompressed the file, but it is still in compressed form, suggesting that an already compressed file was compressed a second time. (Content-Length: "+o+", obtained length: "+e.parsedBody.length+")":i?/^((?!chrome|android).)*safari/i.test(navigator.userAgent)&&"gzip"==t&&"application/octet-stream"==n?"Unable to load content due to Apple Safari bug https://bugs.webkit.org/show_bug.cgi?id=247421 . To work around this issue, please reconfigure your web server to serve "+s+" with Content-Type: application/gzip instead of Content-Type: application/octet-stream":"Malformed binary data? Received compressed data file "+s+', with "Content-Type: '+n+'", "Content-Encoding: '+r[1]+'", "Content-Length: '+o+'", which the web browser should have decompressed, but it seemingly did not (received file size is the same as compressed file size was). Double check that the integrity of the file is intact.':"Malformed binary data URL "+s+'. No "Content-Length" HTTP Response header present. Check browser console for more information.',"error"),console.error("Malformed data? Downloaded binary data file "+s+" (ArrayBuffer size: "+e.parsedBody.length+") and browser should have decompressed it, but it might have not. Dumping raw HTTP Response Headers if it might help debug:"),e.headers.forEach(function(e,r){console.error(r+": "+e)})),e.parsedBody}).catch(function(e){var r="Failed to download file "+s;"file:"==location.protocol?l(r+". Loading web pages via a file:// URL without a web server is not supported by this browser. Please use a local development web server to host Unity content, or use the Unity Build and Run option.","error"):console.error(r)})}function v(){var p=performance.now(),e=y(g.dataUrl);g.preRun.push(function(){g.addRunDependency("dataUrl"),e.then(function(r){var e=new TextDecoder("utf-8"),n=0;function t(){var e=(r[n]|r[n+1]<<8|r[n+2]<<16|r[n+3]<<24)>>>0;return n+=4,e}function o(e){if(m.gzip.hasUnityMarker(r))throw e+'. Failed to parse binary data file, because it is still gzip-compressed and should have been uncompressed by the browser. Web server has likely provided gzip-compressed data without specifying the HTTP Response Header "Content-Encoding: gzip" with it to instruct the browser to decompress it. Please verify your web server hosting configuration.';if(m.br.hasUnityMarker(r))throw e+'. Failed to parse binary data file, because it is still brotli-compressed and should have been uncompressed by the browser. Web server has likely provided brotli-compressed data without specifying the HTTP Response Header "Content-Encoding: br" with it to instruct the browser to decompress it. Please verify your web server hosting configuration.';throw e}var a="UnityWebData1.0\0",i=e.decode(r.subarray(0,a.length)),s=(i!=a&&o('Unknown data format (id="'+i+'")'),n+=a.length,t());for(n+s>r.length&&o("Invalid binary data file header! (pos="+n+", headerSize="+s+", file length="+r.length+")");n<s;){var l=t(),d=t(),u=(l+d>r.length&&o("Invalid binary data file size! (offset="+l+", size="+d+", file length="+r.length+")"),t()),c=(n+u>r.length&&o("Invalid binary data file path name! (pos="+n+", length="+u+", file length="+r.length+")"),e.decode(r.subarray(n,n+u)));n+=u;{u=void 0;h=void 0;var{url:u,data:h}=[{url:c,data:r.subarray(l,l+d)}][0];const f=u.replace(/^Build\/(.+?)(?:\.(gz|br))?$/,"$1");for(let e=0,r=f.indexOf("/",e)+1;0<r;e=r,r=f.indexOf("/",e)+1)g.FS_createPath(f.substring(0,e),f.substring(e,r-1),!0,!0);g.FS_createDataFile(f,null,h,!0,!0,!0)}}g.removeRunDependency("dataUrl"),g.dataUrlLoadEndTime=performance.now()-p})})}function w(){var r=performance.now();new Promise(function(a,e){var i=document.createElement("script");i.src=g.frameworkUrl,i.onload=function(){if("undefined"==typeof unityFramework||!unityFramework){var e,r=[["br","br"],["gz","gzip"]];for(e in r){var n,t=r[e];if(g.frameworkUrl.endsWith("."+t[0]))return n="Unable to parse "+g.frameworkUrl+"!","file:"==location.protocol?void l(n+" Loading pre-compressed (brotli or gzip) content via a file:// URL without a web server is not supported by this browser. Please use a local development web server to host compressed Unity content, or use the Unity Build and Run option.","error"):(n+=' This can happen if build compression was enabled but web server hosting the content was misconfigured to not serve the file with HTTP Response Header "Content-Encoding: '+t[1]+'" present. Check browser Console and Devtools Network tab to debug.',"br"==t[0]&&"http:"==location.protocol&&(t=-1!=["localhost","127.0.0.1"].indexOf(location.hostname)?"":" Migrate your server to use HTTPS.",n="Unable to parse "+g.frameworkUrl+'!<br>If using custom web server, verify that web server is sending .br files with HTTP Response Header "Content-Encoding: br". Brotli compression may not be supported over HTTP connections.'+t),void l(n,"error"))}l("Unable to parse "+g.frameworkUrl+"! The file is corrupt, or compression was misconfigured? (check Content-Encoding HTTP Response Header on web server)","error")}var o=unityFramework;unityFramework=null,i.onload=null,a(o)},i.onerror=function(e){l("Unable to load file "+g.frameworkUrl+"! Check that the file exists on the remote server. (also check browser Console and Devtools Network tab to debug)","error")},document.body.appendChild(i),g.deinitializers.push(function(){document.body.removeChild(i)})}).then(function(e){g.webAssemblyTimeStart=performance.now(),e(g),g.codeDownloadTimeEnd=performance.now()-r}),v()}return new Promise(function(e,r){var n;g.SystemInfo.hasWebGL?1==g.SystemInfo.hasWebGL?(n='Your browser does not support graphics API "WebGL 2" which is required for this content.',"Safari"==g.SystemInfo.browser&&parseInt(g.SystemInfo.browserVersion)<15&&(g.SystemInfo.mobile||1<navigator.maxTouchPoints?n+="\nUpgrade to iOS 15 or later.":n+="\nUpgrade to Safari 15 or later."),r(n)):g.SystemInfo.hasWasm?g.SystemInfo.hasWasm2023?(g.startupErrorHandler=r,t(0),g.postRun.push(function(){t(1),g.WebPlayer.WaitForInitialization().then(function(){delete g.startupErrorHandler,e(h),g.pageStartupTime=performance.now()})}),g.SystemInfo.hasWebGPU=!1,Promise.resolve(!1).then(function(){w()})):r("Your browser does not support WebAssembly 2023. Please update to Chrome \u2265 91 (May 2021), Firefox \u2265 89 (June 2021) or Safari \u2265 16.4 (March 2023). (failed "+g.SystemInfo.missingWasm2023Feature+")"):r("Your browser does not support WebAssembly."):r("Your browser does not support WebGL.")})}
-</script>
+
 
 <script>
-(async function bootStaticChunkedUnity() {
+(function setupPlayer() {
+  const version = "7bb901f39d40";
+  const start = document.getElementById("start-game");
+  const bar = document.querySelector(".bar-bg");
+  const sizeHint = document.getElementById("size-hint");
   const fill = document.getElementById("progress-fill");
   const statusEl = document.getElementById("status-text");
   const errBox = document.getElementById("error-box");
@@ -176,68 +232,148 @@ function createUnityInstance(r,n,t=()=>{}){function l(e,r){if(!l.aborted&&n.show
     errBox.textContent = String(msg);
   }
 
-  async function fetchPartsGzipToBlobUrl(urls, totalBytes, mime, label, pStart, pSpan) {
-    const parts = [];
-    let loaded = 0;
-    for (let i = 0; i < urls.length; i++) {
-      const resp = await fetch(urls[i]);
-      if (!resp.ok) throw new Error("다운로드 실패 (" + resp.status + "): " + urls[i]);
-      const reader = resp.body.getReader();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        parts.push(value);
-        loaded += value.byteLength;
-        if (totalBytes > 0) {
-          const ratio = Math.min(1, loaded / totalBytes);
-          const mbLoaded = (loaded / 1048576).toFixed(1);
-          const mbTotal = (totalBytes / 1048576).toFixed(1);
-          setProgress(pStart + ratio * pSpan * 0.85, label + " (" + mbLoaded + " / " + mbTotal + " MB)");
-        }
-      }
-    }
-    setProgress(pStart + pSpan * 0.90, label + " 압축 해제 중...");
-    const gzBlob = new Blob(parts);
-    const ds = new DecompressionStream("gzip");
-    const rawBuf = await new Response(gzBlob.stream().pipeThrough(ds)).arrayBuffer();
-    setProgress(pStart + pSpan, label + " 준비 완료");
-    return URL.createObjectURL(new Blob([rawBuf], { type: mime }));
+  const blobUrls = [];
+  const chunkUrl = name => "./chunks/" + name + "?v=" + version;
+
+  async function unpack(stream, mime) {
+    const raw = stream.pipeThrough(new DecompressionStream("gzip"));
+    const blob = await new Response(raw, { headers: { "Content-Type": mime } }).blob();
+    const url = URL.createObjectURL(blob);
+    blobUrls.push(url);
+    return url;
   }
 
-  try {
-    if (typeof DecompressionStream === "undefined") {
-      throw new Error("이 브라우저는 DecompressionStream(gzip)을 지원하지 않습니다. 최신 Chrome/Safari/Edge에서 열어주세요.");
+  async function download(parts, mime, label, from, to) {
+    const total = parts.reduce((sum, part) => sum + part.bytes, 0);
+    let loaded = 0;
+    // Pipe all parts through one gzip decoder. Each data file is a slice
+    // of the same stream, and may split a compressed block.
+    async function* readParts() {
+      for (const part of parts) {
+        const resp = await fetch(chunkUrl(part.file));
+        if (!resp.ok) throw new Error("다운로드 실패 (" + resp.status + ") · " + part.file);
+        const reader = resp.body.getReader();
+        const before = loaded;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            loaded += value.byteLength;
+            setProgress(from + (to - from) * loaded / total,
+              label + " · " + (loaded / 1e6).toFixed(1) + " / " + (total / 1e6).toFixed(1) + " MB");
+            yield value;
+          }
+        } finally {
+          await reader.cancel();
+        }
+        if (loaded - before !== part.bytes) throw new Error("파일 크기가 잘못되었습니다. " + part.file);
+      }
     }
-    const ver = "83ecbc4bbf";
-    const mfResp = await fetch("./chunks/manifest.json?v=" + ver);
-    if (!mfResp.ok) throw new Error("매니페스트 로드 실패 (" + mfResp.status + ")");
-    const mf = await mfResp.json();
+    const chunks = readParts();
+    try {
+      return await unpack(new ReadableStream({
+        async pull(controller) {
+          const { done, value } = await chunks.next();
+          if (done) controller.close();
+          else controller.enqueue(value);
+        },
+        cancel() { return chunks.return(); }
+      }), mime);
+    } catch (err) {
+      console.error(err);
+      throw new Error(label + " 중 파일을 읽지 못했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.");
+    }
+  }
 
-    const fwUrl = await fetchPartsGzipToBlobUrl(
-      ["./chunks/" + mf.fw.file + "?v=" + mf.version], mf.fw.bytes,
-      "text/javascript", "엔진 프레임워크", 2, 4
-    );
-    const wasmUrl = await fetchPartsGzipToBlobUrl(
-      ["./chunks/" + mf.wasm.file + "?v=" + mf.version], mf.wasm.bytes,
-      "application/wasm", "WebAssembly 엔진", 6, 16
-    );
-    const dataUrls = mf.data_parts.map(p => "./chunks/" + p.file + "?v=" + mf.version);
-    const dataBytes = mf.data_parts.reduce((acc, p) => acc + p.bytes, 0);
-    const dataUrl = await fetchPartsGzipToBlobUrl(
-      dataUrls, dataBytes,
-      "application/octet-stream", "3D 공원·캐릭터·음성 데이터", 22, 58
-    );
+  async function loadOnline() {
+    const response = await fetch(chunkUrl("manifest.json"));
+    if (!response.ok) throw new Error("파일 목록을 가져오지 못했습니다. (" + response.status + ")");
+    const mf = await response.json();
+    if (mf.version !== version) {
+      reloadRequired = true;
+      throw new Error("게임이 업데이트되었습니다. 페이지를 새로고침해 주세요.");
+    }
+    if (typeof createUnityInstance !== "function") {
+      await new Promise((resolve, reject) => {
+        const loader = document.createElement("script");
+        loader.onload = resolve;
+        loader.onerror = () => reject(new Error("게임 로더를 받지 못했습니다."));
+        loader.src = chunkUrl("loader.js");
+        document.head.appendChild(loader);
+      });
+    }
+    const frameworkUrl = await download([mf.fw], "text/javascript", "엔진 준비", 2, 4);
+    const codeUrl = await download([mf.wasm], "application/wasm", "엔진 다운로드", 4, 16);
+    const dataUrl = await download(mf.data_parts, "application/octet-stream", "게임 다운로드", 16, 82);
+    return { frameworkUrl, codeUrl, dataUrl };
+  }
 
+  async function loadOffline() {
+    async function decode(id, mime, pct) {
+      setProgress(pct, "게임 압축 해제 중…");
+      await new Promise(resolve => setTimeout(resolve, 16));
+      const element = document.getElementById(id);
+      const encoded = element.textContent.replace(/\s+/g, "");
+      element.remove();
+      let offset = 0;
+      return unpack(new ReadableStream({
+        pull(controller) {
+          if (offset >= encoded.length) return controller.close();
+          const block = atob(encoded.slice(offset, offset + 1048576));
+          offset += 1048576;
+          const bytes = new Uint8Array(block.length);
+          for (let i = 0; i < bytes.length; i++) bytes[i] = block.charCodeAt(i);
+          controller.enqueue(bytes);
+        }
+      }), mime);
+    }
+    const frameworkUrl = await decode("gz-fw", "text/javascript", 5);
+    const codeUrl = await decode("gz-wasm", "application/wasm", 15);
+    const dataUrl = await decode("gz-data", "application/octet-stream", 36);
+    return { frameworkUrl, codeUrl, dataUrl };
+  }
+
+  let reloadRequired = false;
+  start.addEventListener("click", async () => {
+    if (start.disabled) return;
+    if (reloadRequired) return location.reload();
+    start.disabled = true;
+    start.hidden = sizeHint.hidden = true;
+    errBox.style.display = "none";
+    bar.hidden = false;
+    setProgress(0, "게임 준비 중…");
+    try {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("압축 해제를 지원하는 최신 Chrome, Safari 또는 Edge에서 열어주세요.");
+      }
+      // Offline resources are consumed while decoding. A partially started
+      // Unity instance also needs a clean page before another attempt.
+      reloadRequired = !version;
+      const resources = await (version ? loadOnline() : loadOffline());
+      reloadRequired = true;
+      await runUnity(resources);
+    } catch (err) {
+      console.error(err);
+      showErr(err instanceof TypeError && !reloadRequired
+        ? "네트워크 연결을 확인한 후 다시 시도해 주세요." : err.message || err);
+      statusEl.textContent = "";
+      bar.hidden = true;
+      start.textContent = reloadRequired ? "새로고침" : "다시 시도";
+      start.disabled = start.hidden = false;
+    } finally {
+      for (const url of blobUrls.splice(0)) URL.revokeObjectURL(url);
+    }
+  });
+
+  async function runUnity(resources) {
     setProgress(82, "Unity 6 WebGL 엔진 초기화 중...");
     const targetDpr = Math.min(window.devicePixelRatio || 1, isMobileBrowser ? 1.5 : 2.0);
     const unityInstance = await createUnityInstance(canvas, {
-      dataUrl: dataUrl,
-      frameworkUrl: fwUrl,
-      codeUrl: wasmUrl,
-      streamingAssetsUrl: new URL("./StreamingAssets", window.location.href).href,
+      ...resources,
+      streamingAssetsUrl: version ? new URL("./StreamingAssets", location.href).href : "https://localhost/StreamingAssets",
       companyName: "ListenCarefully",
       productName: "내 얘기좀 들어봐",
-      productVersion: "4.5",
+      productVersion: "4.5.1",
       devicePixelRatio: targetDpr,
       showBanner: function(msg, type) {
         if (type === "error") showErr(msg);
@@ -252,12 +388,9 @@ function createUnityInstance(r,n,t=()=>{}){function l(e,r){if(!l.aborted&&n.show
     }
 
     setProgress(100, "완료!");
+    document.body.classList.add("playing");
     overlay.classList.add("hidden");
     setTimeout(() => overlay.remove(), 400);
-
-    setTimeout(() => {
-      try { URL.revokeObjectURL(fwUrl); URL.revokeObjectURL(wasmUrl); URL.revokeObjectURL(dataUrl); } catch (_) {}
-    }, 5000);
 
     fsBtn.addEventListener("click", async () => {
       try {
@@ -272,9 +405,6 @@ function createUnityInstance(r,n,t=()=>{}){function l(e,r){if(!l.aborted&&n.show
       if (hintBar) hintBar.style.display = mobileUiOn ? "none" : "";
       try { unityInstance.SendMessage("GameSystems", "ToggleMobileTouchMode", ""); } catch (_) {}
     });
-  } catch (err) {
-    console.error(err);
-    showErr("실행 오류: " + (err && err.message ? err.message : err));
   }
 })();
 </script>

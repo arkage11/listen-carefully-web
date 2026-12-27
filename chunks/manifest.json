@@ -1,8 +1,8 @@
 {
-  "version": "83ecbc4bbf",
+  "version": "7bb901f39d40",
   "fw": {
     "file": "fw.gz",
-    "bytes": 78979
+    "bytes": 79078
   },
   "wasm": {
     "file": "wasm.gz",
@@ -30,5 +30,5 @@
       "bytes": 3401783
     }
   ],
-  "total_bytes": 94570686
+  "total_bytes": 94591326
 }
