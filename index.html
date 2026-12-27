@@ -162,7 +162,7 @@
         <h1 class="title">내 얘기좀 들어봐</h1>
         <div class="sub">LISTEN CAREFULLY</div>
         <button type="button" id="start-game" aria-describedby="size-hint">다운로드 후 시작</button>
-        <div id="size-hint">다운로드 약 94.6 MB · 가로 화면 권장</div>
+        <div id="size-hint">다운로드 약 94.6 MB<span id="screen-hint"></span></div>
         <div class="bar-bg" hidden><div class="bar-fill" id="progress-fill"></div></div>
         <div id="status-text" role="status"></div>
         <div id="error-box" role="alert"></div>
@@ -177,7 +177,7 @@
 </div>
 <div id="hint-bar">[Tab] 스마트폰 (K-스탁 · @스레드) · [좌클릭] 주먹 · [우+좌클릭] 투척 · [F] 줍기 · [P / Esc] 일시정지</div>
 <div id="portrait-nudge">
-  <span>가로 화면으로 돌리면 터치 조작과 3D 시야가 훨씬 쾌적합니다!</span>
+  <span>자동으로 회전하지 않으면 휴대폰을 가로로 돌려 주세요.</span>
   <div class="nudge-actions">
     <button class="nudge-btn" id="btn-landscape-fs" type="button">가로 전체화면</button>
     <button class="nudge-btn ghost" id="btn-dismiss-nudge" type="button">닫기</button>
@@ -210,16 +210,48 @@
   let mobileUiOn = isMobileBrowser;
   if (mobileUiOn) mobileUiBtn.classList.add("active");
 
-  if (dismissNudgeBtn) {
-    dismissNudgeBtn.addEventListener("click", () => portraitNudge.classList.add("dismissed"));
-  }
-  if (landscapeFsBtn) {
-    landscapeFsBtn.addEventListener("click", async () => {
+  const root = document.documentElement;
+  const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const requestFullscreen = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+
+  async function enterLandscape() {
+    // Request fullscreen in the original tap, before any network or Unity work.
+    // Include the loading screen and controls, not just the Unity canvas.
+    if (!fullscreenElement() && requestFullscreen) {
       try {
-        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-      } catch (_) {}
-      portraitNudge.classList.add("dismissed");
+        await requestFullscreen.call(root, { navigationUI: "hide" });
+      } catch {
+        // Standalone web apps can sometimes lock orientation without fullscreen.
+      }
+    }
+    try {
+      await screen.orientation?.lock?.("landscape");
+    } catch {
+      // The portrait hint remains available if the browser requires manual rotation.
+    }
+  }
+
+  dismissNudgeBtn.addEventListener("click", () => portraitNudge.classList.add("dismissed"));
+  landscapeFsBtn.addEventListener("click", enterLandscape);
+  if (isMobileBrowser) {
+    document.getElementById("screen-hint").textContent = requestFullscreen && screen.orientation?.lock
+      ? " · 가로 전체화면으로 시작" : " · 가로 화면 권장";
+    function updateFullscreen() {
+      const active = !!fullscreenElement();
+      fsBtn.textContent = active ? "전체화면 종료" : "⛶ 전체화면";
+      fsBtn.hidden = active ? !exitFullscreen : !requestFullscreen;
+      landscapeFsBtn.hidden = active || !requestFullscreen;
+      if (!active) {
+        try { screen.orientation?.unlock?.(); } catch {}
+      }
+    }
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    document.addEventListener("webkitfullscreenchange", updateFullscreen);
+    fsBtn.hidden = landscapeFsBtn.hidden = !requestFullscreen;
+    fsBtn.addEventListener("click", async () => {
+      if (!fullscreenElement()) return enterLandscape();
+      try { await exitFullscreen.call(document); } catch {}
     });
   }
 
@@ -346,6 +378,8 @@
       if (typeof DecompressionStream === "undefined") {
         throw new Error("압축 해제를 지원하는 최신 Chrome, Safari 또는 Edge에서 열어주세요.");
       }
+      // Orientation changes can wait on the device. Start the download in parallel.
+      if (isMobileBrowser) void enterLandscape();
       // Offline resources are consumed while decoding. A partially started
       // Unity instance also needs a clean page before another attempt.
       reloadRequired = !version;
@@ -392,12 +426,9 @@
     overlay.classList.add("hidden");
     setTimeout(() => overlay.remove(), 400);
 
-    fsBtn.addEventListener("click", async () => {
-      try {
-        if (unityInstance && unityInstance.SetFullscreen) unityInstance.SetFullscreen(1);
-        if (isMobileBrowser && screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-      } catch (_) {}
-    });
+    if (!isMobileBrowser) {
+      fsBtn.addEventListener("click", () => unityInstance.SetFullscreen(1));
+    }
 
     mobileUiBtn.addEventListener("click", () => {
       mobileUiOn = !mobileUiOn;
