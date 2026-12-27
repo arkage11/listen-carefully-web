@@ -1,0 +1,34 @@
+{
+  "version": "83ecbc4bbf",
+  "fw": {
+    "file": "fw.gz",
+    "bytes": 78979
+  },
+  "wasm": {
+    "file": "wasm.gz",
+    "bytes": 11398148
+  },
+  "data_parts": [
+    {
+      "file": "data.00.gz",
+      "bytes": 19922944
+    },
+    {
+      "file": "data.01.gz",
+      "bytes": 19922944
+    },
+    {
+      "file": "data.02.gz",
+      "bytes": 19922944
+    },
+    {
+      "file": "data.03.gz",
+      "bytes": 19922944
+    },
+    {
+      "file": "data.04.gz",
+      "bytes": 3401783
+    }
+  ],
+  "total_bytes": 94570686
+}
